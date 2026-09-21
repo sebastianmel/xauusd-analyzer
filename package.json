@@ -1,0 +1,13 @@
+{
+  "name": "xauusd-analyzer",
+  "version": "1.0.0",
+  "description": "Outil perso d'analyse XAU/USD (or/dollar) : prix, indicateurs techniques, macro, actualités, signal et journal de trades.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
