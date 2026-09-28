@@ -70,6 +70,28 @@ function renderSignal(a) {
     li.innerHTML = `<span class="r-label">${r.label}</span>${r.detail}`;
     list.appendChild(li);
   }
+
+  renderSignalHistory(a.signal.history);
+}
+
+function renderSignalHistory(history) {
+  const el = document.getElementById('signalHistory');
+  if (!history || history.length < 2) {
+    el.innerHTML = '<span class="empty">Historique du signal : encore trop peu de points, revenez plus tard.</span>';
+    return;
+  }
+  const w = 300;
+  const h = 30;
+  const last = history[history.length - 1].score;
+  const color = last >= 15 ? 'var(--green)' : last <= -15 ? 'var(--red)' : 'var(--muted)';
+  const points = history
+    .map((p, i) => {
+      const x = (i / (history.length - 1)) * w;
+      const y = h - ((p.score + 100) / 200) * h;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2" /></svg>`;
 }
 
 function renderTechnique(a) {

@@ -101,6 +101,10 @@ main {
 .gauge-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
 .gauge.small { margin: 6px 0; }
 
+.signal-history { margin-top: 10px; }
+.signal-history svg { width: 100%; height: 30px; display: block; }
+.signal-history .empty { font-size: 12px; color: var(--muted); }
+
 .reasons { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .reasons li { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #0e1526; border-left: 3px solid var(--muted); }
 .reasons li.bullish { border-left-color: var(--green); }

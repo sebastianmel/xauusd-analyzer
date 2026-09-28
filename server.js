@@ -7,7 +7,7 @@ const { SYMBOLS, getQuoteWithHistory, fetchChart, toSeries } = require('./lib/ya
 const { sma, rsi, supportResistance } = require('./lib/indicators');
 const { fetchNews } = require('./lib/news');
 const { computeSignal } = require('./lib/signal');
-const { trades, alerts } = require('./lib/store');
+const { trades, alerts, signalHistory } = require('./lib/store');
 
 const PORT = process.env.PORT || 4173;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -39,6 +39,7 @@ async function buildAnalysis() {
   const { supports, resistances } = supportResistance(gold.bars, gold.price, 120);
 
   const signal = computeSignal({ gold, dxy, us10y, vix, spx, rsi14, sma50, sma200, newsItems: news });
+  const history = signalHistory.record(signal.score);
 
   const macroTag = (label, changeGoodWhenNegative, item) => ({
     label,
@@ -81,7 +82,7 @@ async function buildAnalysis() {
       spx: macroTag('S&P 500', false, spx),
     },
     news,
-    signal,
+    signal: { ...signal, history },
   };
 }
 
