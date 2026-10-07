@@ -9,7 +9,7 @@
 </head>
 <body>
   <header class="hero">
-    <div class="badge">● Live • Local</div>
+    <div class="badge"><span class="live-dot"></span> Live • Local</div>
     <h1>Or / Dollar <span class="gold">XAU/USD</span></h1>
     <p class="subtitle">Outil perso d'analyse — prix, technique, macro, actus &amp; journal</p>
   </header>
@@ -29,9 +29,11 @@
           <div><span class="label">Plus haut</span><span id="dayHigh">--</span></div>
           <div><span class="label">Plus bas</span><span id="dayLow">--</span></div>
           <div><span class="label">Tendance</span><span id="trend">--</span></div>
+          <div><span class="label">Session</span><span id="sessionLabel">--</span></div>
         </div>
+        <div id="sessionNote" class="session-note"></div>
         <canvas id="priceChart" height="90"></canvas>
-        <div class="updated">Mis à jour : <span id="updatedAt">--</span> · <button id="refreshBtn">Actualiser</button></div>
+        <div class="updated"><span class="live-dot"></span> Actualisé il y a <span id="updatedAgo">--</span> · <button id="refreshBtn">Actualiser</button></div>
       </div>
 
       <div class="card signal-card">
@@ -52,6 +54,11 @@
       </div>
     </section>
 
+    <section class="card tradeplan-card">
+      <h2>Plan de trade suggéré</h2>
+      <div id="tradePlanBody"></div>
+    </section>
+
     <section class="card">
       <h2>Analyse technique</h2>
       <div class="tech-grid">
@@ -59,6 +66,10 @@
           <span class="label">RSI (14)</span>
           <div class="gauge small"><div class="gauge-track"><div id="rsiFill" class="gauge-fill rsi"></div></div></div>
           <span id="rsiValue">--</span>
+        </div>
+        <div class="tech-item">
+          <span class="label">ATR (14) · volatilité</span>
+          <span id="atrValue" class="big-value">--</span>
         </div>
         <div class="tech-item">
           <span class="label">Moyennes mobiles</span>

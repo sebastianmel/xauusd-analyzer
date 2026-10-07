@@ -4,9 +4,11 @@ const path = require('path');
 const { URL } = require('url');
 
 const { SYMBOLS, getQuoteWithHistory, fetchChart, toSeries } = require('./lib/yahoo');
-const { sma, rsi, supportResistance } = require('./lib/indicators');
+const { sma, rsi, atr, supportResistance } = require('./lib/indicators');
 const { fetchNews } = require('./lib/news');
 const { computeSignal } = require('./lib/signal');
+const { buildTradePlan } = require('./lib/tradeplan');
+const { getSession } = require('./lib/session');
 const { trades, alerts, signalHistory } = require('./lib/store');
 
 const PORT = process.env.PORT || 4173;
@@ -23,7 +25,8 @@ async function cached(key, ttlMs, fn) {
 
 async function buildAnalysis() {
   const [gold, dxy, us10y, vix, spx, news] = await Promise.all([
-    cached('gold', 20000, () => getQuoteWithHistory(SYMBOLS.gold, { range: '1y', interval: '1d' })),
+    // Cache court sur l'or : c'est la donnée qu'on veut la plus "en direct".
+    cached('gold', 8000, () => getQuoteWithHistory(SYMBOLS.gold, { range: '1y', interval: '1d' })),
     cached('dxy', 20000, () => getQuoteWithHistory(SYMBOLS.dxy, { range: '5d', interval: '1d' })),
     cached('us10y', 20000, () => getQuoteWithHistory(SYMBOLS.us10y, { range: '5d', interval: '1d' })),
     cached('vix', 20000, () => getQuoteWithHistory(SYMBOLS.vix, { range: '5d', interval: '1d' })),
@@ -36,10 +39,13 @@ async function buildAnalysis() {
   const sma20 = sma(closes, 20);
   const sma50 = sma(closes, 50);
   const sma200 = sma(closes, 200);
+  const atr14 = atr(gold.bars, 14);
   const { supports, resistances } = supportResistance(gold.bars, gold.price, 120);
 
   const signal = computeSignal({ gold, dxy, us10y, vix, spx, rsi14, sma50, sma200, newsItems: news });
   const history = signalHistory.record(signal.score);
+  const tradePlan = buildTradePlan({ price: gold.price, supports, resistances, atr: atr14, signalScore: signal.score });
+  const session = getSession();
 
   const macroTag = (label, changeGoodWhenNegative, item) => ({
     label,
@@ -66,6 +72,7 @@ async function buildAnalysis() {
       sma20,
       sma50,
       sma200,
+      atr14,
       supports,
       resistances,
       trend:
@@ -83,6 +90,8 @@ async function buildAnalysis() {
     },
     news,
     signal: { ...signal, history },
+    tradePlan,
+    session,
   };
 }
 

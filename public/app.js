@@ -1,6 +1,8 @@
-const REFRESH_MS = 60000;
+const ANALYSIS_REFRESH_MS = 20000;
+const CHART_REFRESH_MS = 60000;
 let latestAnalysis = null;
 let priceChart = null;
+let lastUpdatedAt = null;
 
 function fmt(n, digits = 2) {
   if (n == null || Number.isNaN(n)) return '--';
@@ -52,7 +54,20 @@ function renderPrice(a) {
   document.getElementById('dayLow').textContent = `$${fmt(a.price.dayLow)}`;
   document.getElementById('trend').textContent = a.technique.trend;
   document.getElementById('marketState').textContent = a.price.marketState === 'REGULAR' ? '● Ouvert' : '● Clôturé';
-  document.getElementById('updatedAt').textContent = new Date(a.updatedAt).toLocaleTimeString('fr-FR');
+  lastUpdatedAt = a.updatedAt;
+  updateAgoLabel();
+
+  if (a.session) {
+    document.getElementById('sessionLabel').textContent = a.session.active.length ? a.session.active.join(' + ') : '--';
+    document.getElementById('sessionNote').textContent = a.session.note || '';
+  }
+}
+
+function updateAgoLabel() {
+  const el = document.getElementById('updatedAgo');
+  if (!el || lastUpdatedAt == null) return;
+  const sec = Math.max(0, Math.round((Date.now() - lastUpdatedAt) / 1000));
+  el.textContent = sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)} min`;
 }
 
 function renderSignal(a) {
@@ -95,9 +110,10 @@ function renderSignalHistory(history) {
 }
 
 function renderTechnique(a) {
-  const { rsi14, sma20, sma50, sma200, supports, resistances } = a.technique;
+  const { rsi14, sma20, sma50, sma200, atr14, supports, resistances } = a.technique;
   document.getElementById('rsiValue').textContent = rsi14 != null ? fmt(rsi14, 1) : '--';
   document.getElementById('rsiFill').style.left = rsi14 != null ? `${rsi14}%` : '50%';
+  document.getElementById('atrValue').textContent = atr14 != null ? `$${fmt(atr14)} / jour` : '--';
 
   const smaEl = document.getElementById('smaValues');
   const price = a.price.current;
@@ -109,6 +125,26 @@ function renderTechnique(a) {
     resistances.length ? resistances.map((r) => `<div><span>R</span><span>$${fmt(r)}</span></div>`).join('') : '<div>--</div>';
   document.getElementById('supports').innerHTML =
     supports.length ? supports.map((s) => `<div><span>S</span><span>$${fmt(s)}</span></div>`).join('') : '<div>--</div>';
+}
+
+function renderTradePlan(a) {
+  const el = document.getElementById('tradePlanBody');
+  const plan = a.tradePlan;
+  if (!plan || !plan.direction) {
+    el.innerHTML = '<div class="plan-note">Signal trop neutre pour un biais directionnel clair — pas de plan suggéré pour le moment. Mieux vaut attendre une confirmation.</div>';
+    return;
+  }
+  el.innerHTML = `
+    <div class="plan-main ${plan.direction}">${plan.direction === 'achat' ? '🟢 Achat' : '🔴 Vente'} suggéré</div>
+    <div class="plan-grid">
+      <div class="plan-item"><span class="label">Entrée</span><span class="value">$${fmt(plan.entry)}</span></div>
+      <div class="plan-item"><span class="label">Stop</span><span class="value">$${fmt(plan.stop)}</span></div>
+      <div class="plan-item"><span class="label">Objectif</span><span class="value">$${fmt(plan.target)}</span></div>
+      <div class="plan-item"><span class="label">Ratio risque/rendement</span><span class="value">${plan.riskReward != null ? '1:' + fmt(plan.riskReward, 1) : '--'}</span></div>
+    </div>
+    <div class="plan-note">Stop et objectif dérivés des supports/résistances et de l'ATR (volatilité quotidienne) — une mécanique, pas une garantie. Vérifiez le ratio risque/rendement avant d'entrer.</div>
+    <button type="button" id="prefillTradeBtn" class="small-btn">Préremplir le journal avec ce plan</button>
+  `;
 }
 
 function renderMacro(a) {
@@ -215,6 +251,7 @@ async function loadAnalysis() {
     renderPrice(a);
     renderSignal(a);
     renderTechnique(a);
+    renderTradePlan(a);
     renderMacro(a);
     renderNews(a);
     const alertList = await api('/api/alerts');
@@ -282,6 +319,17 @@ async function loadAlerts() {
 document.getElementById('refreshBtn').addEventListener('click', () => {
   loadAnalysis();
   renderChart();
+});
+
+document.getElementById('tradePlanBody').addEventListener('click', (e) => {
+  if (e.target.id !== 'prefillTradeBtn' || !latestAnalysis?.tradePlan?.direction) return;
+  const plan = latestAnalysis.tradePlan;
+  document.getElementById('tradeDirection').value = plan.direction;
+  document.getElementById('tradeEntry').value = plan.entry;
+  document.getElementById('tradeStop').value = plan.stop;
+  document.getElementById('tradeTarget').value = plan.target;
+  document.getElementById('tradeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('Journal prérempli avec le plan suggéré — vérifiez avant de valider.');
 });
 
 document.getElementById('tradeForm').addEventListener('submit', async (e) => {
@@ -359,5 +407,6 @@ loadAnalysis();
 renderChart();
 loadTrades();
 loadAlerts();
-setInterval(loadAnalysis, REFRESH_MS);
-setInterval(renderChart, REFRESH_MS);
+setInterval(loadAnalysis, ANALYSIS_REFRESH_MS);
+setInterval(renderChart, CHART_REFRESH_MS);
+setInterval(updateAgoLabel, 1000);

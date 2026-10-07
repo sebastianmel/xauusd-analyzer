@@ -62,10 +62,27 @@ main {
 .change.up { color: var(--green); }
 .change.down { color: var(--red); }
 
-.price-sub { display: flex; gap: 24px; margin-bottom: 14px; font-size: 13px; }
+.price-sub { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 10px; font-size: 13px; }
 .price-sub .label { display: block; color: var(--muted); }
 
-.updated { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.session-note { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 5px;
+  animation: live-pulse 1.6s ease-in-out infinite;
+  vertical-align: middle;
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(51,196,129,0.5); }
+  50% { opacity: 0.5; box-shadow: 0 0 0 4px rgba(51,196,129,0); }
+}
+
+.updated { margin-top: 10px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
 .updated button {
   background: var(--gold);
   color: #1a1300;
@@ -111,12 +128,22 @@ main {
 .reasons li.bearish { border-left-color: var(--red); }
 .reasons li .r-label { font-weight: 600; margin-right: 6px; }
 
-.tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-@media (max-width: 800px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
+.tech-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+@media (max-width: 900px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
 .tech-item { background: #0e1526; border-radius: 10px; padding: 12px; }
 .tech-item .label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-#rsiValue { font-size: 18px; font-weight: 700; }
+#rsiValue, .big-value { font-size: 18px; font-weight: 700; }
 .sma-list div, .level-list div { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 0; }
+
+.tradeplan-card .plan-main { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+.tradeplan-card .plan-main.achat { color: var(--green); }
+.tradeplan-card .plan-main.vente { color: var(--red); }
+.plan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+@media (max-width: 800px) { .plan-grid { grid-template-columns: repeat(2, 1fr); } }
+.plan-item { background: #0e1526; border-radius: 10px; padding: 12px; }
+.plan-item .label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.plan-item .value { font-size: 18px; font-weight: 700; }
+.plan-note { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 
 .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 @media (max-width: 800px) { .macro-grid { grid-template-columns: repeat(2, 1fr); } }
