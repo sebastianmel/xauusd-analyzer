@@ -9,6 +9,7 @@ const { fetchNews } = require('./lib/news');
 const { computeSignal } = require('./lib/signal');
 const { buildTradePlan } = require('./lib/tradeplan');
 const { getSession } = require('./lib/session');
+const { fetchEconomicCalendar, relevantWindow } = require('./lib/calendar');
 const { trades, alerts, signalHistory } = require('./lib/store');
 
 const PORT = process.env.PORT || 4173;
@@ -24,7 +25,7 @@ async function cached(key, ttlMs, fn) {
 }
 
 async function buildAnalysis() {
-  const [gold, dxy, us10y, vix, spx, news] = await Promise.all([
+  const [gold, dxy, us10y, vix, spx, news, calendarRaw] = await Promise.all([
     // Cache court sur l'or : c'est la donnée qu'on veut la plus "en direct".
     cached('gold', 8000, () => getQuoteWithHistory(SYMBOLS.gold, { range: '1y', interval: '1d' })),
     cached('dxy', 20000, () => getQuoteWithHistory(SYMBOLS.dxy, { range: '5d', interval: '1d' })),
@@ -32,7 +33,10 @@ async function buildAnalysis() {
     cached('vix', 20000, () => getQuoteWithHistory(SYMBOLS.vix, { range: '5d', interval: '1d' })),
     cached('spx', 20000, () => getQuoteWithHistory(SYMBOLS.spx, { range: '5d', interval: '1d' })),
     cached('news', 300000, () => fetchNews(8).catch(() => [])),
+    // Cache long (4h) : ce flux calendrier est agressivement rate-limité côté serveur.
+    cached('calendar', 4 * 3600 * 1000, () => fetchEconomicCalendar().catch(() => [])),
   ]);
+  const calendar = relevantWindow(calendarRaw, { pastHours: 36, futureHours: 48, impacts: ['High'], currencies: ['USD'] });
 
   const closes = gold.bars.map((b) => b.close);
   const rsi14 = rsi(closes, 14);
@@ -42,7 +46,7 @@ async function buildAnalysis() {
   const atr14 = atr(gold.bars, 14);
   const { supports, resistances } = supportResistance(gold.bars, gold.price, 120);
 
-  const signal = computeSignal({ gold, dxy, us10y, vix, spx, rsi14, sma50, sma200, newsItems: news });
+  const signal = computeSignal({ gold, dxy, us10y, vix, spx, rsi14, sma50, sma200, newsItems: news, calendarEvents: calendar });
   const history = signalHistory.record(signal.score);
   const tradePlan = buildTradePlan({ price: gold.price, supports, resistances, atr: atr14, signalScore: signal.score });
   const session = getSession();
@@ -89,6 +93,7 @@ async function buildAnalysis() {
       spx: macroTag('S&P 500', false, spx),
     },
     news,
+    calendar,
     signal: { ...signal, history },
     tradePlan,
     session,

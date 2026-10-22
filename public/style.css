@@ -155,6 +155,15 @@ main {
 .macro-item .m-value { font-size: 20px; font-weight: 700; }
 .macro-item .m-change { font-size: 12px; margin-left: 6px; }
 
+.card-sub { margin: -10px 0 14px; font-size: 12px; color: var(--muted); }
+
+.calendar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.calendar-list li { background: #0e1526; border-radius: 10px; padding: 10px 14px; border-left: 3px solid var(--muted); }
+.calendar-list li.future { border-left-color: var(--gold); }
+.calendar-list .c-title { font-weight: 600; font-size: 13px; }
+.calendar-list .c-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.calendar-list .c-values { font-size: 12px; margin-top: 4px; }
+
 .news-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .news-list li { background: #0e1526; border-radius: 10px; padding: 12px 14px; }
 .news-list a { color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; }

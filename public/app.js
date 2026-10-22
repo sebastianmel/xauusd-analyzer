@@ -163,6 +163,30 @@ function renderMacro(a) {
   }
 }
 
+function renderCalendar(a) {
+  const list = document.getElementById('calendarList');
+  const events = a.calendar || [];
+  list.innerHTML = '';
+  if (!events.length) {
+    list.innerHTML = '<li>Aucune annonce USD à fort impact dans la fenêtre veille/lendemain.</li>';
+    return;
+  }
+  const now = Date.now();
+  for (const e of events) {
+    const isPast = e.time <= now;
+    const diffH = Math.abs(e.time - now) / 3600000;
+    const diffText = diffH < 1 ? `${Math.round(diffH * 60)} min` : `${diffH.toFixed(1)} h`;
+    const li = document.createElement('li');
+    li.className = isPast ? 'past' : 'future';
+    li.innerHTML = `
+      <div class="c-title">${e.title}</div>
+      <div class="c-meta">${new Date(e.time).toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${isPast ? 'il y a ' + diffText : 'dans ' + diffText}</div>
+      <div class="c-values">Prévision : ${e.forecast || '—'} · Précédent : ${e.previous || '—'}</div>
+    `;
+    list.appendChild(li);
+  }
+}
+
 function renderNews(a) {
   const list = document.getElementById('newsList');
   list.innerHTML = '';
@@ -253,6 +277,7 @@ async function loadAnalysis() {
     renderTechnique(a);
     renderTradePlan(a);
     renderMacro(a);
+    renderCalendar(a);
     renderNews(a);
     const alertList = await api('/api/alerts');
     checkAlerts(a, alertList);
