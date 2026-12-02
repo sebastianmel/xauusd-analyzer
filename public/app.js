@@ -1,8 +1,10 @@
 const ANALYSIS_REFRESH_MS = 20000;
 const CHART_REFRESH_MS = 60000;
+const JOURNAL_REFRESH_MS = 120000;
 let latestAnalysis = null;
 let priceChart = null;
 let lastUpdatedAt = null;
+let marketClosed = false;
 
 function fmt(n, digits = 2) {
   if (n == null || Number.isNaN(n)) return '--';
@@ -55,19 +57,30 @@ function renderPrice(a) {
   document.getElementById('trend').textContent = a.technique.trend;
   document.getElementById('marketState').textContent = a.price.marketState === 'REGULAR' ? '● Ouvert' : '● Clôturé';
   lastUpdatedAt = a.updatedAt;
-  updateAgoLabel();
 
   if (a.session) {
-    document.getElementById('sessionLabel').textContent = a.session.active.length ? a.session.active.join(' + ') : '--';
+    document.getElementById('sessionLabel').textContent = a.session.closed
+      ? 'Fermé'
+      : a.session.active.length
+      ? a.session.active.join(' + ')
+      : '--';
     document.getElementById('sessionNote').textContent = a.session.note || '';
+    marketClosed = !!a.session.closed;
   }
+
+  document.querySelectorAll('.live-dot').forEach((el) => el.classList.toggle('closed', marketClosed));
+  updateAgoLabel();
 }
 
 function updateAgoLabel() {
   const el = document.getElementById('updatedAgo');
   if (!el || lastUpdatedAt == null) return;
+  if (marketClosed) {
+    el.textContent = 'Marché fermé — dernière clôture';
+    return;
+  }
   const sec = Math.max(0, Math.round((Date.now() - lastUpdatedAt) / 1000));
-  el.textContent = sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)} min`;
+  el.textContent = `Actualisé il y a ${sec < 60 ? `${sec}s` : `${Math.floor(sec / 60)} min`}`;
 }
 
 function renderSignal(a) {
@@ -435,3 +448,5 @@ loadAlerts();
 setInterval(loadAnalysis, ANALYSIS_REFRESH_MS);
 setInterval(renderChart, CHART_REFRESH_MS);
 setInterval(updateAgoLabel, 1000);
+setInterval(loadTrades, JOURNAL_REFRESH_MS);
+setInterval(loadAlerts, JOURNAL_REFRESH_MS);

@@ -81,6 +81,7 @@ main {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(51,196,129,0.5); }
   50% { opacity: 0.5; box-shadow: 0 0 0 4px rgba(51,196,129,0); }
 }
+.live-dot.closed { background: var(--muted); animation: none; }
 
 .updated { margin-top: 10px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
 .updated button {
